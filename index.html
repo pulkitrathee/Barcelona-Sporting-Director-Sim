@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>The Blaugrana Simulator — FC Barcelona</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="crest.svg" type="image/svg+xml">
+</head>
+
+<body>
+
+  <div id="intro-screen">
+    <div class="intro-wrap">
+      <h1 class="intro-title">The Blaugrana Simulator</h1>
+      <p class="intro-desc">
+        You have been hired as sporting director of FC Barcelona. You have one transfer window to secure a shirt
+        sponsor, reshape the squad, and bring glory back to Camp Nou. Set your budget and get started.
+      </p>
+      <div class="intro-form">
+        <div class="field-group">
+          <label class="field-label" for="director-name">Your name:</label>
+          <input type="text" id="director-name" class="field-input" placeholder="e.g. Deco" autocomplete="off"
+            maxlength="30">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Transfer Budget</label>
+          <div class="budget-slider-wrap">
+            <input type="range" id="budget-slider" min="0" max="300" value="200" step="1" class="budget-slider">
+            <div class="budget-display-row">
+              <span class="budget-min">€0M</span>
+              <span class="budget-val" id="budget-display">€200M</span>
+              <span class="budget-max">€300M</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn-start" id="start-btn">Begin as Sporting Director →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-screen" class="hidden">
+    <header class="app-header">
+      <div class="hdr-left">
+        <img src="crest.svg" class="hdr-crest-img" alt="FCB">
+        <div class="hdr-info">
+          <div class="hdr-title">The Blaugrana Simulator</div>
+          <div class="hdr-sub">Sporting Director: <span id="hdr-name"></span> · 2026–27</div>
+        </div>
+      </div>
+      <div class="hdr-center">
+        <div class="stat-pill">
+          <span class="stat-pill-label">Budget</span>
+          <span class="stat-pill-value" id="hdr-budget">€200M</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-pill-label">Squad</span>
+          <span class="stat-pill-value" id="hdr-squad">40</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-pill-label">Tasks</span>
+          <span class="stat-pill-value" id="hdr-tasks">0 / 5</span>
+        </div>
+      </div>
+      <button class="btn-simulate" id="simulate-btn" disabled>▶ Simulate Season</button>
+    </header>
+
+    <main class="app-main">
+      <p class="task-section-label">Complete all 5 tasks to simulate the 2026–2027 La Liga season</p>
+      <div class="tasks-grid">
+
+        <div class="task-card" id="card-sponsor" data-task="sponsor">
+          <div class="task-card-inner">
+            <div class="task-num">01</div>
+            <div class="task-icon">🏷️</div>
+            <div class="task-name">Shirt Sponsor</div>
+            <div class="task-desc">Choose a front-of-shirt sponsor for 2026/27. Spotify won't renew itself.</div>
+            <div class="task-status-row">
+              <span class="task-badge pending" id="badge-sponsor">Pending</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="task-card locked" id="card-sell" data-task="sell">
+          <div class="task-card-inner">
+            <div class="task-num">02</div>
+            <div class="task-icon">💸</div>
+            <div class="task-name">Sell Players</div>
+            <div class="task-desc">Move unwanted players on. Mes que un club — but also mes que un wage bill.</div>
+            <div class="task-status-row">
+              <span class="task-badge pending" id="badge-sell">Pending</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="task-card locked" id="card-loan" data-task="loan">
+          <div class="task-card-inner">
+            <div class="task-num">03</div>
+            <div class="task-icon">🤝</div>
+            <div class="task-name">Loan Players</div>
+            <div class="task-desc">Send La Masia graduates and fringe players out on loan. Development matters.</div>
+            <div class="task-status-row">
+              <span class="task-badge pending" id="badge-loan">Pending</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="task-card locked" id="card-sign" data-task="sign">
+          <div class="task-card-inner">
+            <div class="task-num">04</div>
+            <div class="task-icon">✍️</div>
+            <div class="task-name">Sign Players</div>
+            <div class="task-desc">Bring in targets from around Europe. Each player shows their likelihood to join
+              Barça.</div>
+            <div class="task-status-row">
+              <span class="task-badge pending" id="badge-sign">Pending</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="task-card locked" id="card-formation" data-task="formation">
+          <div class="task-card-inner">
+            <div class="task-num">05</div>
+            <div class="task-icon">⚽</div>
+            <div class="task-name">Set Formation</div>
+            <div class="task-desc">Hansi Flick may pick the players, but you pick the formation.</div>
+            <div class="task-status-row">
+              <span class="task-badge pending" id="badge-formation">Pending</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="summary-row" id="summary-row">
+        <div class="summary-chip" id="sum-sponsor">
+          <span class="sum-icon">🏷️</span>
+          <span class="sum-text" id="sum-sponsor-text">No sponsor</span>
+        </div>
+        <div class="summary-chip" id="sum-sell">
+          <span class="sum-icon">💸</span>
+          <span class="sum-text" id="sum-sell-text">0 sold</span>
+        </div>
+        <div class="summary-chip" id="sum-loan">
+          <span class="sum-icon">🤝</span>
+          <span class="sum-text" id="sum-loan-text">0 loaned</span>
+        </div>
+        <div class="summary-chip" id="sum-sign">
+          <span class="sum-icon">✍️</span>
+          <span class="sum-text" id="sum-sign-text">0 signed</span>
+        </div>
+        <div class="summary-chip" id="sum-formation">
+          <span class="sum-icon">⚽</span>
+          <span class="sum-text" id="sum-formation-text">No formation</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="modal-overlay" class="hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-panel" id="modal-panel">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <span class="modal-icon" id="modal-icon"></span>
+          <span class="modal-title" id="modal-title"></span>
+        </div>
+        <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <div id="results-overlay" class="hidden">
+    <div class="results-backdrop"></div>
+    <div class="results-scroll">
+      <div class="results-card" id="results-card"></div>
+      <div class="results-actions">
+        <button class="btn-play-again" id="play-again-btn">↩ Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="picker-overlay" class="hidden">
+    <div class="picker-backdrop" id="picker-backdrop"></div>
+    <div class="picker-panel" id="picker-panel">
+      <div class="picker-header">
+        <span id="picker-title">Select Player</span>
+        <button class="modal-close" id="picker-close">✕</button>
+      </div>
+      <div class="picker-body" id="picker-body"></div>
+    </div>
+  </div>
+
+  <script src="js/generated/football-data.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
