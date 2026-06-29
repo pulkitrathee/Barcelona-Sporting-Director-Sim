@@ -1,6 +1,6 @@
 # The Blaugrana Simulator
 
-A fan-made FC Barcelona sporting director simulator inspired by [The Clearlake Simulator](https://clearlakesimulator.netlify.app/).
+A fan-made FC Barcelona sporting director simulator.
 
 ## How to play
 
