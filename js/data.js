@@ -11,7 +11,7 @@ const BARCELONA_SQUAD = [
   { id: 'b4',  name: 'Joao Cancelo',       pos: 'RB',  nat: 'Portugal',    age: 31, value: 25,  number: 2  },
   { id: 'b5',  name: 'Alejandro Balde',    pos: 'LB',  nat: 'Spain',       age: 22, value: 50,  number: 3  },
   { id: 'b6',  name: 'Ronald Araujo',      pos: 'CB',  nat: 'Uruguay',     age: 27, value: 55,  number: 4  },
-  { id: 'b7',  name: 'Pau Cubarsi',        pos: 'CB',  nat: 'Spain',       age: 19, value: 80,  number: 5  },
+  { id: 'b7', sourceId: 396623, name: 'Pau Cubarsi', pos: 'CB', nat: 'Spain', age: 19, value: 80, number: 5 },
   { id: 'b8',  name: 'Andreas Christensen', pos: 'CB', nat: 'Denmark',     age: 30, value: 12,  number: 15 },
   { id: 'b9',  name: 'Gerard Martin',      pos: 'LB',  nat: 'Spain',       age: 24, value: 15,  number: 18 },
   { id: 'b10', name: 'Jules Kounde',       pos: 'RB',  nat: 'France',      age: 27, value: 60,  number: 23 },
@@ -26,7 +26,7 @@ const BARCELONA_SQUAD = [
   // Midfielders
   { id: 'b14', name: 'Gavi',               pos: 'CM',  nat: 'Spain',       age: 21, value: 50,  number: 6  },
   { id: 'b15', name: 'Pedri',              pos: 'CM',  nat: 'Spain',       age: 23, value: 100, number: 8  },
-  { id: 'b16', name: 'Fermin Lopez',       pos: 'CAM', nat: 'Spain',       age: 23, value: 35,  number: 16 },
+  { id: 'b16', sourceId: 340626, name: 'Fermin Lopez', pos: 'CAM', nat: 'Spain', age: 23, value: 35, number: 16 },
   { id: 'b17', name: 'Marc Casado',        pos: 'CDM', nat: 'Spain',       age: 22, value: 25,  number: 17 },
   { id: 'b18', name: 'Dani Olmo',          pos: 'CAM', nat: 'Spain',       age: 28, value: 55,  number: 20 },
   { id: 'b19', name: 'Frenkie de Jong',    pos: 'CDM', nat: 'Netherlands', age: 29, value: 40,  number: 21 },
@@ -59,15 +59,19 @@ const FALLBACK_WORLD_PLAYERS = [
   { id: 'fallback-donnarumma', name: 'Gianluigi Donnarumma', club: 'PSG', pos: 'GK', nat: 'Italy', age: 27, value: 45 },
 ];
 
-const WORLD_PLAYERS = [
-  ...(window.FOOTBALL_DB_PLAYERS || []),
-  ...FALLBACK_WORLD_PLAYERS,
-];
+// Use the fallback only when the generated snapshot is unavailable.
+// Mixing stale fallback records with current rosters duplicates transferred players.
+const WORLD_PLAYERS = Array.isArray(window.FOOTBALL_DB_PLAYERS) && window.FOOTBALL_DB_PLAYERS.length
+  ? window.FOOTBALL_DB_PLAYERS
+  : FALLBACK_WORLD_PLAYERS;
 const _seenIds = new Set();
 const _seenPlayers = new Set();
 const WORLD_PLAYERS_CLEAN = WORLD_PLAYERS.filter(p => {
   if (_seenIds.has(p.id)) return false;
   _seenIds.add(p.id);
+  // API-Football can abbreviate different players to the same display name.
+  // Its stable player ID, rather than name + club, defines their identity.
+  if (p.source === 'API-Football') return true;
   const key = `${p.name}|${p.club}`.toLowerCase();
   if (_seenPlayers.has(key)) return false;
   _seenPlayers.add(key);
@@ -75,18 +79,18 @@ const WORLD_PLAYERS_CLEAN = WORLD_PLAYERS.filter(p => {
 });
 
 const SPONSORS = [
-  { id: 's1',  name: 'Spotify',          deal: 'â‚¬70M/yr', dealVal: 70, prob: 12, icon: 'ðŸŽµ', desc: 'Main shirt sponsor (current)' },
-  { id: 's2',  name: 'Rakuten',          deal: 'â‚¬55M/yr', dealVal: 55, prob: 22, icon: 'ðŸŒ', desc: 'Global technology partner' },
-  { id: 's3',  name: 'Nike',             deal: 'â‚¬65M/yr', dealVal: 65, prob: 15, icon: 'ðŸ‘Ÿ', desc: 'Kit manufacturer bonus deal' },
-  { id: 's4',  name: 'Qatar Airways',    deal: 'â‚¬60M/yr', dealVal: 60, prob: 18, icon: 'âœˆï¸', desc: 'Official airline partner' },
-  { id: 's5',  name: 'Beko',             deal: 'â‚¬38M/yr', dealVal: 38, prob: 42, icon: 'ðŸ ', desc: 'Official home appliances partner' },
-  { id: 's6',  name: 'Estrella Damm',    deal: 'â‚¬32M/yr', dealVal: 32, prob: 55, icon: 'ðŸº', desc: 'Official beer of Catalonia' },
-  { id: 's7',  name: 'Philips',          deal: 'â‚¬45M/yr', dealVal: 45, prob: 30, icon: 'ðŸ’¡', desc: 'Official lighting partner' },
-  { id: 's8',  name: 'Konami',           deal: 'â‚¬40M/yr', dealVal: 40, prob: 35, icon: 'ðŸŽ®', desc: 'eFootball gaming partner' },
-  { id: 's9',  name: 'Audi',             deal: 'â‚¬48M/yr', dealVal: 48, prob: 28, icon: 'ðŸš—', desc: 'Official vehicle partner' },
-  { id: 's10', name: 'UNHCR',            deal: 'â‚¬25M/yr', dealVal: 25, prob: 72, icon: 'ðŸ¤', desc: 'Refugee agency partnership' },
-  { id: 's11', name: 'AMBILIGHT TV',     deal: 'â‚¬30M/yr', dealVal: 30, prob: 58, icon: 'ðŸ“º', desc: 'Sleeve sponsor (current)' },
-  { id: 's12', name: 'Cupra',            deal: 'â‚¬42M/yr', dealVal: 42, prob: 38, icon: 'âš¡', desc: 'Official mobility partner' },
+  { id: 's1',  name: 'Spotify',          deal: '€70M/yr', dealVal: 70, prob: 12, icon: 'ðŸŽµ', desc: 'Main shirt sponsor (current)' },
+  { id: 's2',  name: 'Rakuten',          deal: '€55M/yr', dealVal: 55, prob: 22, icon: 'ðŸŒ', desc: 'Global technology partner' },
+  { id: 's3',  name: 'Nike',             deal: '€65M/yr', dealVal: 65, prob: 15, icon: 'ðŸ‘Ÿ', desc: 'Kit manufacturer bonus deal' },
+  { id: 's4',  name: 'Qatar Airways',    deal: '€60M/yr', dealVal: 60, prob: 18, icon: 'âœˆï¸', desc: 'Official airline partner' },
+  { id: 's5',  name: 'Beko',             deal: '€38M/yr', dealVal: 38, prob: 42, icon: 'ðŸ ', desc: 'Official home appliances partner' },
+  { id: 's6',  name: 'Estrella Damm',    deal: '€32M/yr', dealVal: 32, prob: 55, icon: 'ðŸº', desc: 'Official beer of Catalonia' },
+  { id: 's7',  name: 'Philips',          deal: '€45M/yr', dealVal: 45, prob: 30, icon: 'ðŸ’¡', desc: 'Official lighting partner' },
+  { id: 's8',  name: 'Konami',           deal: '€40M/yr', dealVal: 40, prob: 35, icon: 'ðŸŽ®', desc: 'eFootball gaming partner' },
+  { id: 's9',  name: 'Audi',             deal: '€48M/yr', dealVal: 48, prob: 28, icon: 'ðŸš—', desc: 'Official vehicle partner' },
+  { id: 's10', name: 'UNHCR',            deal: '€25M/yr', dealVal: 25, prob: 72, icon: 'ðŸ¤', desc: 'Refugee agency partnership' },
+  { id: 's11', name: 'AMBILIGHT TV',     deal: '€30M/yr', dealVal: 30, prob: 58, icon: 'ðŸ“º', desc: 'Sleeve sponsor (current)' },
+  { id: 's12', name: 'Cupra',            deal: '€42M/yr', dealVal: 42, prob: 38, icon: 'âš¡', desc: 'Official mobility partner' },
 ];
 
 const FORMATIONS = {
@@ -187,6 +191,18 @@ const FORMATIONS = {
     ],
   },
 };
+
+// Search every record, including provider abbreviations and full-name aliases.
+function normalizePlayerSearch(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function matchesPlayerSearch(player, query) {
+  const words = normalizePlayerSearch(query).split(/\s+/).filter(Boolean);
+  const searchable = normalizePlayerSearch([player.name, player.club, ...(player.aliases || [])].join(' '));
+  return words.every(word => searchable.includes(word));
+}
 
 const ALL_POS = ['GK', 'CB', 'RB', 'LB', 'RWB', 'LWB', 'CDM', 'CM', 'CAM', 'RM', 'LM', 'RW', 'LW', 'ST'];
 const SLOT_COMPAT = Object.fromEntries(ALL_POS.map(p => [p, ALL_POS]));

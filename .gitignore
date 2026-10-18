@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+tools/.cache/
+*.tmp
+.DS_Store

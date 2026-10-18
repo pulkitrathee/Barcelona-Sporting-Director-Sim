@@ -37,7 +37,10 @@ function displayAvatar(p) {
 }
 
 function posColor(pos) {
-  return (POS_META[pos] || { color: '#6B7280' }).color;
+  if (pos === 'GK') return '#806933';
+  if (['CB', 'RB', 'LB', 'RWB', 'LWB'].includes(pos)) return '#52684f';
+  if (['CDM', 'CM', 'CAM', 'RM', 'LM'].includes(pos)) return '#496079';
+  return 'var(--primary)';
 }
 
 function formatVal(v) { return `€${v}M`; }
@@ -86,15 +89,163 @@ const pickerBackdrop= document.getElementById('picker-backdrop');
 const pickerTitle   = document.getElementById('picker-title');
 const pickerBody    = document.getElementById('picker-body');
 const pickerClose   = document.getElementById('picker-close');
+const sfxToggleBtn  = document.getElementById('sfx-toggle');
+const sfxIcon       = document.getElementById('sfx-icon');
+
+// Auth & Profile DOM Refs
+const introAuthBar    = document.getElementById('intro-auth-bar');
+const introAuthStatus = document.getElementById('intro-auth-status');
+const introAuthBtn    = document.getElementById('intro-auth-btn');
+const hdrAccountBtn   = document.getElementById('hdr-account-btn');
+const hdrAccAvatar    = document.getElementById('hdr-acc-avatar');
+const hdrAccName      = document.getElementById('hdr-acc-name');
+
+const authModal       = document.getElementById('auth-modal');
+const authBackdrop    = document.getElementById('auth-backdrop');
+const authClose       = document.getElementById('auth-close');
+const tabLogin        = document.getElementById('tab-login');
+const tabSignup       = document.getElementById('tab-signup');
+const formLogin       = document.getElementById('form-login');
+const formSignup      = document.getElementById('form-signup');
+const authAlert       = document.getElementById('auth-alert');
+const switchToSignup  = document.getElementById('switch-to-signup');
+const switchToLogin   = document.getElementById('switch-to-login');
+const toggleLoginPw   = document.getElementById('toggle-login-pw');
+const toggleSignupPw  = document.getElementById('toggle-signup-pw');
+
+const profileModal    = document.getElementById('profile-modal');
+const profileBackdrop = document.getElementById('profile-backdrop');
+const profileClose    = document.getElementById('profile-close');
+const btnProfileDone  = document.getElementById('btn-profile-done');
+const btnLogout       = document.getElementById('btn-logout');
+
+// ─── TACTICAL AUDIO SFX (WEB AUDIO API) ──────────────────────────────────────
+const soundFX = {
+  enabled: true,
+  ctx: null,
+  init() {
+    if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+  },
+  playTone(freq, type = 'sine', duration = 0.08, gainVal = 0.06) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + duration);
+    } catch(e) {}
+  },
+  click() {
+    this.playTone(850, 'sine', 0.05, 0.05);
+  },
+  select() {
+    this.playTone(1100, 'triangle', 0.07, 0.06);
+  },
+  success() {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const now = this.ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.07);
+        gain.gain.setValueAtTime(0.06, now + i * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.22);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + i * 0.07);
+        osc.stop(now + i * 0.07 + 0.22);
+      });
+    } catch(e) {}
+  },
+  reject() {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const now = this.ctx.currentTime;
+      [320, 240].forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now + i * 0.09);
+        gain.gain.setValueAtTime(0.045, now + i * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + i * 0.09);
+        osc.stop(now + i * 0.09 + 0.18);
+      });
+    } catch(e) {}
+  },
+  simVictory() {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const now = this.ctx.currentTime;
+      [440, 554.37, 659.25, 880, 1108.73].forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.1);
+        gain.gain.setValueAtTime(0.07, now + i * 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 0.35);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + i * 0.1);
+        osc.stop(now + i * 0.1 + 0.35);
+      });
+    } catch(e) {}
+  }
+};
+
+if (sfxToggleBtn && sfxIcon) {
+  sfxToggleBtn.addEventListener('click', () => {
+    soundFX.enabled = !soundFX.enabled;
+    sfxIcon.textContent = soundFX.enabled ? 'Sound on' : 'Sound off';
+    sfxToggleBtn.setAttribute('aria-pressed', String(soundFX.enabled));
+    sfxToggleBtn.title = soundFX.enabled ? 'Tactical Audio: ON' : 'Tactical Audio: MUTED';
+    if (soundFX.enabled) soundFX.click();
+  });
+}
 
 // ─── INTRO ────────────────────────────────────────────────────────────────────
+function updateSliderTrack() {
+  const min = parseInt(budgetSlider.min, 10) || 0;
+  const max = parseInt(budgetSlider.max, 10) || 300;
+  const val = parseInt(budgetSlider.value, 10);
+  const pct = ((val - min) / (max - min)) * 100;
+  budgetSlider.style.background = `linear-gradient(90deg, var(--accent) ${pct}%, var(--rule) ${pct}%)`;
+}
+
 budgetSlider.addEventListener('input', () => {
   budgetDisplay.textContent = `€${budgetSlider.value}M`;
+  updateSliderTrack();
 });
+updateSliderTrack();
 
 startBtn.addEventListener('click', () => {
+  soundFX.click();
   const name = directorInput.value.trim();
-  if (!name) { directorInput.focus(); directorInput.style.borderColor = '#EF4444'; return; }
+  if (!name) { directorInput.focus(); directorInput.style.borderColor = 'var(--error)'; return; }
   directorInput.style.borderColor = '';
   state.directorName = name;
   state.budget = parseInt(budgetSlider.value, 10);
@@ -151,9 +302,11 @@ function refreshTaskCards() {
     const unlocked = i === 0 || state.tasks[order[i - 1]];
 
     card.classList.toggle('locked', !unlocked);
+    card.setAttribute('aria-disabled', String(!unlocked));
+    card.tabIndex = unlocked ? 0 : -1;
     card.classList.toggle('done', done);
     badge.className = `task-badge ${done ? 'done' : 'pending'}`;
-    badge.textContent = done ? 'Complete' : 'Pending';
+    badge.textContent = done ? 'Complete ✓' : unlocked ? 'Open task ↗' : 'Up next';
   });
 
   updateHeader();
@@ -163,6 +316,7 @@ function refreshTaskCards() {
 document.querySelectorAll('.task-card').forEach(card => {
   card.addEventListener('click', () => {
     if (card.classList.contains('locked')) return;
+    soundFX.select();
     const task = card.dataset.task;
     openModal(task);
   });
@@ -182,6 +336,7 @@ function openModal(task) {
   };
   modalIcon.textContent = icons[task];
   modalTitle.textContent = titles[task];
+  modalPanel.dataset.task = task;
   modalFooter.innerHTML = '';
   renderModalBody(task);
   modalOverlay.classList.remove('hidden');
@@ -330,46 +485,28 @@ function updateAttemptsBar() {
 function showSponsorResult(success, sponsor, grid, pitchBtn) {
   const overlay = document.createElement('div');
   overlay.className = 'sponsor-result-overlay';
-  overlay.style.position = 'fixed';
-  overlay.style.cssText = `
-    position: fixed;
-    inset: 0;
-    background: rgba(255,255,255,0.94);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    z-index: 150;
-    border-radius: 0;
-  `;
 
-  if (success) {
-    overlay.innerHTML = `
-      <div style="font-size:48px">✅</div>
-      <div style="font-size:20px;font-weight:900;color:#15803d">Deal Agreed!</div>
-      <div style="font-size:14px;color:#374151;text-align:center;max-width:280px">${sponsor.name} will sponsor Barcelona's shirts for the 2026–27 season.<br><strong>€${sponsor.dealVal}M</strong> added to your transfer budget.</div>
-      <button class="btn-primary" id="result-continue-btn" style="margin-top:8px">Continue →</button>
-    `;
-  } else {
-    const noMore = state.sponsorAttempts <= 0;
-    overlay.innerHTML = `
-      <div style="font-size:48px">❌</div>
-      <div style="font-size:20px;font-weight:900;color:#b91c1c">Rejected</div>
-      <div style="font-size:14px;color:#374151;text-align:center;max-width:280px">
-        ${sponsor.name} have declined your proposal.
-        ${noMore
-          ? '<br><strong>No attempts remaining.</strong> You will proceed without a shirt sponsor.'
-          : `<br>${state.sponsorAttempts} attempt${state.sponsorAttempts > 1 ? 's' : ''} remaining.`}
-      </div>
-      <button class="btn-primary" id="result-continue-btn" style="margin-top:8px">${noMore ? 'Continue without sponsor →' : 'Try again →'}</button>
-    `;
-  }
+  const noMore = state.sponsorAttempts <= 0;
+  if (success) soundFX.success(); else soundFX.reject();
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-labelledby', 'sponsor-result-title');
+  overlay.innerHTML = `
+    <div class="sponsor-result-card">
+      <p class="eyebrow">The negotiation</p>
+      <h2 id="sponsor-result-title">${success ? 'A deal for the future.' : 'Not this time.'}</h2>
+      <p>${success
+        ? `${sponsor.name} will sponsor Barcelona’s shirts for the 2026–27 season. <strong>€${sponsor.dealVal}M</strong> has been added to your transfer budget.`
+        : `${sponsor.name} have declined your proposal. ${noMore ? 'No attempts remain. Your season will continue without a shirt sponsor.' : `<strong>${state.sponsorAttempts} attempt${state.sponsorAttempts > 1 ? 's' : ''} remaining.</strong>`}`}</p>
+      <button class="btn-primary" id="result-continue-btn">${success || noMore ? 'Continue →' : 'Try another deal →'}</button>
+    </div>
+  `;
 
   document.body.appendChild(overlay);
   const continueBtn = overlay.querySelector('#result-continue-btn');
   if (continueBtn) {
     continueBtn.addEventListener('click', () => {
+      soundFX.click();
       overlay.remove();
       if (success || state.sponsorAttempts <= 0) {
         closeModal();
@@ -507,9 +644,12 @@ function renderLoan() {
 // ── SIGN ──
 let signSearch = '';
 let signPosFilter = 'ALL';
+const SIGN_PAGE_SIZE = 80;
+let signVisibleLimit = SIGN_PAGE_SIZE;
 
 function renderSign() {
   modalBody.innerHTML = '';
+  signVisibleLimit = SIGN_PAGE_SIZE;
 
   // Budget bar
   const budBar = document.createElement('div');
@@ -519,6 +659,20 @@ function renderSign() {
     <span class="budget-bar-val" id="sign-budget-val">€${state.remainingBudget}M</span>
   `;
   modalBody.appendChild(budBar);
+
+  const dataNote = document.createElement('p');
+  dataNote.className = 'market-data-note';
+  const clubCount = new Set(WORLD_PLAYERS_CLEAN.map(player => player.club)).size;
+  const snapshotDate = window.FOOTBALL_DB_META?.generatedAt;
+  const date = snapshotDate ? new Date(snapshotDate) : null;
+  const updated = date && !Number.isNaN(date.getTime())
+    ? ` · Snapshot ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : '';
+  dataNote.textContent = `${WORLD_PLAYERS_CLEAN.length} players · ${clubCount} clubs${updated}`;
+  modalBody.appendChild(dataNote);
+  const rosterNote = document.createElement('p');
+  rosterNote.className = 'market-data-note';
+  rosterNote.textContent = 'Club labels follow the API snapshot. Players outside your starting squad are available here, including additional Barcelona players.';
+  modalBody.appendChild(rosterNote);
 
   const signInfo = document.createElement('div');
   signInfo.className = 'modal-info-bar';
@@ -532,9 +686,10 @@ function renderSign() {
   const searchEl = document.createElement('input');
   searchEl.type = 'text';
   searchEl.className = 'sign-search';
-  searchEl.placeholder = 'Search players…';
+  searchEl.placeholder = 'Search players or clubs…';
+  searchEl.setAttribute('aria-label', 'Search players or clubs');
   searchEl.value = signSearch;
-  searchEl.addEventListener('input', () => { signSearch = searchEl.value; renderWorldPlayers(); });
+  searchEl.addEventListener('input', () => { signSearch = searchEl.value; signVisibleLimit = SIGN_PAGE_SIZE; renderWorldPlayers(); });
   controls.appendChild(searchEl);
   modalBody.appendChild(controls);
 
@@ -549,6 +704,7 @@ function renderSign() {
     btn.textContent = pos;
     btn.addEventListener('click', () => {
       signPosFilter = pos;
+      signVisibleLimit = SIGN_PAGE_SIZE;
       posRow.querySelectorAll('.pos-filter-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       renderWorldPlayers();
@@ -585,11 +741,10 @@ function renderWorldPlayers() {
   const soldLoanedIds = new Set([...state.soldIds, ...state.loanedIds]);
   const signedIds = new Set(state.signedPlayers.map(p => p.id));
 
-  const q = signSearch.toLowerCase();
   const filtered = WORLD_PLAYERS_CLEAN.filter(p => {
     if (soldLoanedIds.has(p.id)) return false;
     if (signPosFilter !== 'ALL' && p.pos !== signPosFilter) return false;
-    if (q && !p.name.toLowerCase().includes(q) && !p.club.toLowerCase().includes(q)) return false;
+    if (!matchesPlayerSearch(p, signSearch)) return false;
     return true;
   }).sort((a, b) => b.value - a.value);
 
@@ -601,7 +756,7 @@ function renderWorldPlayers() {
   const grid = document.createElement('div');
   grid.className = 'world-player-grid';
 
-  filtered.forEach(p => {
+  filtered.slice(0, signVisibleLimit).forEach(p => {
     const isSigned = signedIds.has(p.id);
     const isOver   = !isSigned && p.value > state.remainingBudget;
     const card = document.createElement('div');
@@ -629,7 +784,24 @@ function renderWorldPlayers() {
   });
 
   wrap.innerHTML = '';
+  const results = document.createElement('p');
+  results.className = 'market-data-note';
+  results.setAttribute('role', 'status');
+  results.textContent = `Showing ${Math.min(signVisibleLimit, filtered.length)} of ${filtered.length} players`;
+  wrap.appendChild(results);
   wrap.appendChild(grid);
+  if (filtered.length > signVisibleLimit) {
+    const more = makeBtn('ghost', 'Load more players', () => {
+      const previousLimit = signVisibleLimit;
+      signVisibleLimit += SIGN_PAGE_SIZE;
+      renderWorldPlayers();
+      const firstNew = wrap.querySelectorAll('.world-player-card')[previousLimit];
+      if (firstNew) { firstNew.tabIndex = 0; firstNew.focus({ preventScroll: true }); }
+    });
+    more.id = 'load-more-players';
+    more.style.marginTop = '16px';
+    wrap.appendChild(more);
+  }
 }
 
 const HARD_REJECT_CLUBS = ['Real Madrid'];
@@ -657,6 +829,7 @@ function showToast(msg) {
   if (!t) {
     t = document.createElement('div');
     t.id = 'toast';
+    t.setAttribute('role', 'status');
     document.body.appendChild(t);
   }
   t.textContent = msg;
@@ -671,15 +844,18 @@ function showToast(msg) {
 
 function signPlayer(p) {
   if (rejectsBarcelona(p)) {
+    soundFX.reject();
     showToast('This player will not join Barcelona.');
     return;
   }
   const prob = joinProb(p);
   if (Math.random() * 100 >= prob) {
+    soundFX.reject();
     showToast(`${p.name} has rejected a move to Barcelona (${prob}% chance).`);
     return;
   }
   if (p.value > state.remainingBudget) return;
+  soundFX.success();
   if (p.number == null) {
     const used = new Set([
       ...BARCELONA_SQUAD.map(x => x.number),
@@ -700,6 +876,7 @@ function signPlayer(p) {
 }
 
 function unsignPlayer(id) {
+  soundFX.click();
   const p = state.signedPlayers.find(x => x.id === id);
   if (!p) return;
   state.signedPlayers = state.signedPlayers.filter(x => x.id !== id);
@@ -725,7 +902,7 @@ function renderSignedList() {
   title.className = 'signed-list-title';
   title.style.marginTop = '16px';
   title.style.marginBottom = '6px';
-  title.textContent = `Signed Players (${state.signedPlayers.length}) · €${state.budget - state.remainingBudget}M spent`;
+  title.textContent = `Signed Players (${state.signedPlayers.length}) · €${state.signedPlayers.reduce((sum, player) => sum + player.value, 0)}M spent`;
   sec.appendChild(title);
 
   const list = document.createElement('div');
@@ -800,6 +977,7 @@ function renderPitchAndPanel() {
         state.slottedPlayers = {};
       }
       renderPitchAndPanel();
+      updateFormationConfirmBtn();
     });
     fCol.appendChild(btn);
   });
@@ -870,7 +1048,7 @@ function openPlayerPicker(slot) {
   if (current) {
     const removeBtn = document.createElement('button');
     removeBtn.className = 'btn-ghost';
-    removeBtn.style.cssText = 'width:100%;margin-bottom:8px;height:36px;font-size:12px;';
+    removeBtn.style.cssText = 'width:100%;margin-bottom:8px;height:36px;font-size:16px;';
     removeBtn.textContent = `✕ Remove ${current.name}`;
     removeBtn.addEventListener('click', () => {
       delete state.slottedPlayers[slot.id];
@@ -891,11 +1069,12 @@ function openPlayerPicker(slot) {
       const item = document.createElement('div');
       item.className = 'picker-item';
       item.innerHTML = `
-        <div class="player-avatar" style="background:${posColor(p.pos)};width:32px;height:32px;font-size:10px">${displayAvatar(p)}</div>
+        <div class="player-avatar" style="background:${posColor(p.pos)};width:32px;height:32px;font-size:14px">${displayAvatar(p)}</div>
         <span class="picker-item-name">${p.name}</span>
         <span class="picker-item-meta">${p.pos} · ${p.nat} · ${formatVal(p.value)}</span>
       `;
       item.addEventListener('click', () => {
+        soundFX.select();
         state.slottedPlayers[slot.id] = p;
         closePicker();
         renderPitchAndPanel();
@@ -925,9 +1104,11 @@ pickerBackdrop.addEventListener('click', closePicker);
 simulateBtn.addEventListener('click', () => {
   if (completedCount() < 5) return;
   if (getSquadSize() < 21) {
+    soundFX.reject();
     showToast(`Squad too small — need at least 21 players (currently ${getSquadSize()}).`);
     return;
   }
+  soundFX.simVictory();
   const result = simulate();
   renderResults(result);
   resultsOverlay.classList.remove('hidden');
@@ -1014,6 +1195,10 @@ function simulate() {
   const scorer = pool.find(p => (rnd -= p.value) <= 0) || pool[pool.length - 1];
   const goals = Math.round(10 + ((points - 55) / 30) * 16 + (Math.random() * 6 - 3));
 
+  if (typeof authManager !== 'undefined') {
+    authManager.recordSeason(points, position, trophies);
+  }
+
   return { points, position, trophies, scorer, goals, xi };
 }
 
@@ -1029,14 +1214,14 @@ function renderResults(result) {
     ? result.trophies.map(t => `<span class="rc-trophy">${t}</span>`).join('')
     : '<span class="rc-no-trophy">No trophies this season</span>';
 
-  const spent = state.budget - state.remainingBudget;
+  const spent = state.signedPlayers.reduce((sum, player) => sum + player.value, 0);
 
   const signedIds = new Set(state.signedPlayers.map(p => p.id));
   const soldTags2   = sold.map(p => `<span class="rc-player-tag sold">${p.name}</span>`).join('');
   const loanedTags2 = loaned.map(p => `<span class="rc-player-tag loaned">${p.name}</span>`).join('');
   const signedTags2 = state.signedPlayers.length
     ? state.signedPlayers.map(p => `<span class="rc-player-tag signed">${p.name} · ${formatVal(p.value)}</span>`).join('')
-    : '<span style="font-size:12px;color:#9CA3AF">None</span>';
+    : '<span class="muted">None</span>';
 
   // XI rows — highlight signed players green
   const xiRowsColored = slotOrder.map(s => {
@@ -1117,6 +1302,7 @@ function renderResults(result) {
 
 // ─── PLAY AGAIN ───────────────────────────────────────────────────────────────
 playAgainBtn.addEventListener('click', () => {
+  soundFX.click();
   // Reset state
   state.directorName = '';
   state.budget = 200;
@@ -1142,6 +1328,7 @@ playAgainBtn.addEventListener('click', () => {
   directorInput.value = '';
   budgetSlider.value = 200;
   budgetDisplay.textContent = '€200M';
+  updateSliderTrack();
 });
 
 // ─── BUILDER HELPERS ─────────────────────────────────────────────────────────
@@ -1172,3 +1359,230 @@ function makeBtn(type, text, onClick) {
   btn.addEventListener('click', onClick);
   return btn;
 }
+
+// ─── AUTH & PROFILE UI HANDLERS ──────────────────────────────────────────────
+function updateAuthUI() {
+  const user = authManager.getCurrentUser();
+  if (user) {
+    if (introAuthStatus) introAuthStatus.textContent = `Director: ${user.username}`;
+    if (introAuthBtn) introAuthBtn.textContent = 'Dossier / Switch';
+    if (hdrAccName) hdrAccName.textContent = user.username;
+    if (hdrAccAvatar) hdrAccAvatar.textContent = initials(user.username);
+    if (directorInput && (!directorInput.value || directorInput.value === 'Deco')) {
+      directorInput.value = user.username;
+    }
+    state.directorName = user.username;
+  } else {
+    if (introAuthStatus) introAuthStatus.textContent = 'Playing as Guest';
+    if (introAuthBtn) introAuthBtn.textContent = 'Log In / Sign Up';
+    if (hdrAccName) hdrAccName.textContent = 'Guest';
+    if (hdrAccAvatar) hdrAccAvatar.textContent = 'G';
+  }
+}
+
+function openAuthModal(tab = 'login') {
+  if (!authModal) { window.location.assign('login.html'); return; }
+  setAuthAlert(null);
+  switchAuthTab(tab);
+  if (authModal) authModal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeAuthModal() {
+  if (authModal) authModal.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function switchAuthTab(tab) {
+  setAuthAlert(null);
+  if (!tabLogin || !tabSignup || !formLogin || !formSignup) return;
+  if (tab === 'login') {
+    tabLogin.classList.add('active');
+    tabSignup.classList.remove('active');
+    formLogin.classList.remove('hidden');
+    formSignup.classList.add('hidden');
+    const idInput = document.getElementById('login-identity');
+    if (idInput) idInput.focus();
+  } else {
+    tabSignup.classList.add('active');
+    tabLogin.classList.remove('active');
+    formSignup.classList.remove('hidden');
+    formLogin.classList.add('hidden');
+    const unameInput = document.getElementById('signup-username');
+    if (unameInput) unameInput.focus();
+  }
+}
+
+function setAuthAlert(msg, type = 'error') {
+  if (!authAlert) return;
+  if (!msg) {
+    authAlert.className = 'auth-alert hidden';
+    authAlert.textContent = '';
+    return;
+  }
+  authAlert.className = `auth-alert ${type}`;
+  authAlert.textContent = msg;
+}
+
+function openProfileModal() {
+  const user = authManager.getCurrentUser();
+  if (!user) {
+    openAuthModal('login');
+    return;
+  }
+  const avatarEl = document.getElementById('profile-avatar');
+  const nameEl = document.getElementById('profile-name');
+  if (avatarEl) avatarEl.textContent = initials(user.username);
+  if (nameEl) nameEl.textContent = user.username;
+
+  const career = user.career || { seasons: 0, bestPoints: 0, bestPosition: '—', trophies: {} };
+  const sEl = document.getElementById('prof-stat-seasons');
+  const rEl = document.getElementById('prof-stat-record');
+  const tEl = document.getElementById('prof-stat-trophies');
+  if (sEl) sEl.textContent = career.seasons || 0;
+  if (rEl) rEl.textContent = career.bestPoints ? `${career.bestPoints} pts (${career.bestPosition})` : '—';
+
+  const trophyEntries = Object.entries(career.trophies || {});
+  const totalTrophies = trophyEntries.reduce((sum, [, count]) => sum + count, 0);
+  if (tEl) tEl.textContent = totalTrophies;
+
+  const cabinetEl = document.getElementById('profile-trophy-cabinet');
+  if (cabinetEl) {
+    if (!trophyEntries.length) {
+      cabinetEl.innerHTML = '<span class="no-trophies-msg">No trophies won yet. Complete and simulate seasons to build your legacy.</span>';
+    } else {
+      cabinetEl.innerHTML = trophyEntries.map(([tName, count]) => `
+        <div class="cabinet-trophy-chip">
+          <span>${tName}</span>
+          ${count > 1 ? `<span class="cabinet-trophy-count">×${count}</span>` : ''}
+        </div>
+      `).join('');
+    }
+  }
+
+  if (profileModal) profileModal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeProfileModal() {
+  if (profileModal) profileModal.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+// Wire Event Listeners
+if (introAuthBtn) {
+  introAuthBtn.addEventListener('click', () => {
+    soundFX.click();
+    if (authManager.getCurrentUser()) {
+      openProfileModal();
+    } else {
+      openAuthModal('login');
+    }
+  });
+}
+
+if (hdrAccountBtn) {
+  hdrAccountBtn.addEventListener('click', () => {
+    soundFX.click();
+    if (authManager.getCurrentUser()) {
+      openProfileModal();
+    } else {
+      openAuthModal('login');
+    }
+  });
+}
+
+if (authClose) authClose.addEventListener('click', closeAuthModal);
+if (authBackdrop) authBackdrop.addEventListener('click', closeAuthModal);
+if (profileClose) profileClose.addEventListener('click', closeProfileModal);
+if (profileBackdrop) profileBackdrop.addEventListener('click', closeProfileModal);
+if (btnProfileDone) btnProfileDone.addEventListener('click', closeProfileModal);
+
+if (tabLogin) tabLogin.addEventListener('click', () => { soundFX.click(); switchAuthTab('login'); });
+if (tabSignup) tabSignup.addEventListener('click', () => { soundFX.click(); switchAuthTab('signup'); });
+if (switchToSignup) switchToSignup.addEventListener('click', () => { soundFX.click(); switchAuthTab('signup'); });
+if (switchToLogin) switchToLogin.addEventListener('click', () => { soundFX.click(); switchAuthTab('login'); });
+
+// Password visibility toggles
+if (toggleLoginPw) {
+  toggleLoginPw.addEventListener('click', () => {
+    const pw = document.getElementById('login-password');
+    if (pw) pw.type = pw.type === 'password' ? 'text' : 'password';
+  });
+}
+if (toggleSignupPw) {
+  toggleSignupPw.addEventListener('click', () => {
+    const pw = document.getElementById('signup-password');
+    if (pw) pw.type = pw.type === 'password' ? 'text' : 'password';
+  });
+}
+
+// Login form submit
+if (formLogin) {
+  formLogin.addEventListener('submit', e => {
+    e.preventDefault();
+    const idInput = document.getElementById('login-identity');
+    const pwInput = document.getElementById('login-password');
+    const identity = idInput ? idInput.value : '';
+    const pw = pwInput ? pwInput.value : '';
+    try {
+      const user = authManager.login(identity, pw);
+      soundFX.success();
+      updateAuthUI();
+      closeAuthModal();
+      showToast(`Welcome back, Sporting Director ${user.username}!`);
+      formLogin.reset();
+    } catch (err) {
+      soundFX.reject();
+      setAuthAlert(err.message, 'error');
+    }
+  });
+}
+
+// Signup form submit
+if (formSignup) {
+  formSignup.addEventListener('submit', e => {
+    e.preventDefault();
+    const uInput = document.getElementById('signup-username');
+    const eInput = document.getElementById('signup-email');
+    const pInput = document.getElementById('signup-password');
+    const cInput = document.getElementById('signup-confirm');
+
+    const username = uInput ? uInput.value : '';
+    const email = eInput ? eInput.value : '';
+    const pw = pInput ? pInput.value : '';
+    const confirm = cInput ? cInput.value : '';
+
+    if (pw !== confirm) {
+      soundFX.reject();
+      setAuthAlert('Passwords do not match.', 'error');
+      return;
+    }
+
+    try {
+      const user = authManager.signup(username, email, pw);
+      soundFX.success();
+      updateAuthUI();
+      closeAuthModal();
+      showToast(`Director license issued! Welcome, ${user.username}.`);
+      formSignup.reset();
+    } catch (err) {
+      soundFX.reject();
+      setAuthAlert(err.message, 'error');
+    }
+  });
+}
+
+// Logout
+if (btnLogout) {
+  btnLogout.addEventListener('click', () => {
+    soundFX.click();
+    authManager.logout();
+    updateAuthUI();
+    closeProfileModal();
+    showToast('Logged out. Playing as Guest.');
+  });
+}
+
+// Initialize Auth state on load
+updateAuthUI();

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in to your Blaugrana Simulator director profile and begin your next season.">
+  <meta name="theme-color" content="#f8f7f4">
+  <title>Sign In — The Blaugrana Simulator</title>
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/login.css">
+  <link rel="icon" href="crest.svg" type="image/svg+xml">
+  <script src="js/auth.js" defer></script>
+  <script src="js/login.js" defer></script>
+</head>
+<body class="login-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a href="home.html" class="brand" aria-label="Blaugrana Simulator home">
+      <img src="crest.svg" width="38" height="38" alt="">
+      <span>Blaugrana<span class="brand-sub">The sporting director simulator</span></span>
+    </a>
+    <nav aria-label="Main navigation"><a href="home.html" class="back-link"><span aria-hidden="true">←</span> Back to home</a></nav>
+  </header>
+
+  <main id="main" class="login-layout wrap">
+    <section class="login-intro" aria-labelledby="login-title">
+      <p class="eyebrow"><span class="season-dot" aria-hidden="true"></span> The director’s office</p>
+      <h1 id="login-title">Every great era<br>starts with <em>you.</em></h1>
+      <p class="login-description">Your vision. Your decisions. Your Barça.<br>Take your seat and write the next chapter.</p>
+      <div class="director-note">
+        <span class="brand-stripes" aria-hidden="true"></span>
+        <div><p lang="ca">Més que un club.</p><span>FC Barcelona · Season 2026/27</span></div>
+      </div>
+    </section>
+
+    <section class="login-panel" aria-labelledby="form-title">
+      <div class="auth-tabs" role="tablist" aria-label="Director account">
+        <button type="button" id="tab-login" role="tab" aria-selected="true" aria-controls="panel-login" tabindex="0" data-tab="login">Sign in</button>
+        <button type="button" id="tab-signup" role="tab" aria-selected="false" aria-controls="panel-signup" tabindex="-1" data-tab="signup">Create an account</button>
+      </div>
+      <div class="form-heading">
+        <h2 id="form-title">Welcome back.</h2>
+        <p id="form-description">Your next season is waiting.</p>
+      </div>
+      <div id="auth-alert" class="auth-alert" role="alert" hidden></div>
+
+      <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+        <form id="form-login" class="auth-form">
+          <div class="field-group">
+            <label for="login-identity">Director name or email</label>
+            <input type="text" id="login-identity" name="username" placeholder="Your name or email" required autocomplete="username" autocapitalize="none" spellcheck="false">
+          </div>
+          <div class="field-group">
+            <label for="login-password">Password</label>
+            <div class="password-field">
+              <input type="password" id="login-password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+              <button type="button" class="password-toggle" data-password="login-password" aria-controls="login-password" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="button button-primary auth-submit">Sign in <span aria-hidden="true">↗</span></button>
+          <p class="auth-switch">New to the club? <button type="button" data-switch="signup">Create an account</button></p>
+        </form>
+      </div>
+
+      <div id="panel-signup" role="tabpanel" aria-labelledby="tab-signup" hidden>
+        <form id="form-signup" class="auth-form">
+          <div class="field-group">
+            <label for="signup-username">Director name</label>
+            <input type="text" id="signup-username" name="username" placeholder="How should we call you?" minlength="2" maxlength="30" required autocomplete="username">
+          </div>
+          <div class="field-group">
+            <label for="signup-email">Email <span class="optional">(optional)</span></label>
+            <input type="email" id="signup-email" name="email" placeholder="you@example.com" autocomplete="email" autocapitalize="none" spellcheck="false">
+          </div>
+          <div class="field-group">
+            <label for="signup-password">Password</label>
+            <div class="password-field">
+              <input type="password" id="signup-password" name="password" placeholder="Choose a password" minlength="4" required autocomplete="new-password" aria-describedby="password-hint">
+              <button type="button" class="password-toggle" data-password="signup-password" aria-controls="signup-password" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+            <p id="password-hint" class="field-hint">Use at least 4 characters.</p>
+          </div>
+          <div class="field-group">
+            <label for="signup-confirm">Confirm password</label>
+            <div class="password-field">
+              <input type="password" id="signup-confirm" name="confirm-password" placeholder="Enter your password again" minlength="4" required autocomplete="new-password">
+              <button type="button" class="password-toggle" data-password="signup-confirm" aria-controls="signup-confirm" aria-label="Show confirmation password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="button button-primary auth-submit">Create your account <span aria-hidden="true">↗</span></button>
+          <p class="auth-switch">Already a director? <button type="button" data-switch="login">Sign in</button></p>
+        </form>
+      </div>
+
+      <div class="guest-option"><span>Or get straight to the game</span><a href="index.html" class="guest-button">Continue as a guest <span aria-hidden="true">↗</span></a></div>
+      <p class="local-note">Your profile and career stats are saved in this browser.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <div class="footer-top"><a href="home.html" class="footer-brand">The Blaugrana Simulator<span class="brand-stripes" aria-hidden="true"></span></a><nav aria-label="Footer navigation"><a href="home.html">Home</a><a href="index.html">Play the game</a></nav></div>
+    <p>Unofficial fan project. Not affiliated with FC Barcelona. Player values and probabilities are approximate for gameplay only.</p>
+  </footer>
+</body>
+</html>
