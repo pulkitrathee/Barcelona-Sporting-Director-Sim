@@ -1,0 +1,21 @@
+{
+  "name": "barcelona-sporting-director-sim",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test tools/*.test.mjs",
+    "data:refresh": "node tools/fetch-football-data.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

@@ -1,5 +1,5 @@
 param(
-  [string]$OutFile = "js/generated/football-data.js",
+  [string]$OutFile = "public/data/football-data.json",
   [switch]$Force,
   [switch]$Check
 )

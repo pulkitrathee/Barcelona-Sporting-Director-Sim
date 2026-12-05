@@ -19,7 +19,7 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .intro-form > .eyebrow { color: var(--accent); }
 .intro-form h2 { font-size: 39px; margin-top: 16px; }
 .setup-description { color: var(--muted); font-size: 17px; margin-block: 10px 30px; }
-.field-group { margin-bottom: 25px; }
+.game-page .field-group { margin-bottom: 25px; }
 .field-label { display: block; margin-bottom: 9px; font-size: 16px; font-weight: 500; }
 .field-input, .sign-search { width: 100%; min-width: 0; min-height: 48px; background: #fcfbf8; border: 1px solid var(--rule); border-radius: 3px; padding: 12px 14px; color: var(--ink); font-size: 18px; }
 .field-input::placeholder, .sign-search::placeholder { color: var(--muted); }
@@ -291,3 +291,18 @@ button:disabled { cursor: not-allowed; opacity: .45; }
   .player-list-right { flex-wrap: wrap; justify-content: flex-end; max-width: 78px; }
   .rc-xi-grid { grid-template-columns: 1fr; }
 }
+
+/* Native modal dialogs provide keyboard focus trapping and background isolation. */
+dialog.game-dialog { margin: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; color: inherit; background: transparent; }
+dialog.game-dialog::backdrop { background: #252a3470; backdrop-filter: blur(3px); }
+body:has(.game-dialog[open]) { overflow: hidden; }
+.game-page :where(.task-card, .sponsor-card, .player-list-item, .world-player-card, .picker-item, .f-slot) {
+  background: transparent; color: inherit; text-align: left;
+}
+.task-card { border-inline: 0; }
+.task-card:disabled { opacity: 1; }
+.f-slot { border: 0; padding: 0; }
+.picker-item { width: 100%; }
+.player-list-name, .player-list-meta, .world-player-name, .world-player-club { display: block; }
+.pos-filter-wrap { margin-bottom: 16px; }
+#load-more-players { margin-top: 16px; }

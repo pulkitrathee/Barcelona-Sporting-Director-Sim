@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizePlayer, findMetadata, validateSquad, checkEnvelope, validateProfile, teams } from './fetch-football-data.mjs';
 
+import { marketPlayers, matchesPlayerSearch } from '../lib/data.js';
+
 const team = [42, 'Arsenal'];
 const player = { id: 100, name: 'B. Saka', position: 'Attacker', age: 25, number: 7 };
 
@@ -67,30 +69,18 @@ test('verified profiles expand names by provider ID without losing search aliase
   assert.equal(new Set(teams.map(([id]) => id)).size, teams.length);
 });
 
-test('search accepts full names, abbreviations, accents and extra spaces across all records', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const { default: vm } = await import('node:vm');
-  const context = { window: {} }; vm.createContext(context);
-  vm.runInContext(await readFile(new URL('../js/data.js', import.meta.url), 'utf8'), context);
+test('search accepts full names, abbreviations, accents and extra spaces across all records', () => {
+  const gordon = { name: 'Anthony Gordon', club: 'Newcastle', aliases: ['A. Gordon', 'Anthony Michael Gordon'] };
   for (const query of ['Anthony Gordon', 'A. Gordon', '  anthony   GORDON ', 'Gordon Newcastle']) {
-    context.query = query;
-    assert.equal(vm.runInContext("matchesPlayerSearch({name:'Anthony Gordon',club:'Newcastle',aliases:['A. Gordon','Anthony Michael Gordon']}, query)", context), true);
+    assert.equal(matchesPlayerSearch(gordon, query), true);
   }
-  assert.equal(vm.runInContext("matchesPlayerSearch({name:'Karim-David Adeyemi',club:'Dortmund'}, 'Karim Adeyemi')", context), true);
-  assert.equal(vm.runInContext("matchesPlayerSearch({name:'Kylian Mbappé',club:'Real Madrid'}, 'mbappe')", context), true);
-  assert.equal(vm.runInContext("matchesPlayerSearch({name:'Anthony Gordon',club:'Newcastle'}, 'Adeyemi')", context), false);
+  assert.equal(matchesPlayerSearch({ name: 'Karim-David Adeyemi', club: 'Dortmund' }, 'Karim Adeyemi'), true);
+  assert.equal(matchesPlayerSearch({ name: 'Kylian Mbappé', club: 'Real Madrid' }, 'mbappe'), true);
+  assert.equal(matchesPlayerSearch(gordon, 'Adeyemi'), false);
 });
 
-test('browser preserves distinct provider IDs with identical abbreviated names and does not mix fallback records', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const { default: vm } = await import('node:vm');
-  const source = await readFile(new URL('../js/data.js', import.meta.url), 'utf8');
-  const context = { window: { FOOTBALL_DB_PLAYERS: [
-    { id: 'apifootball-1', source: 'API-Football', name: 'T. Hall', club: 'Tottenham' },
-    { id: 'apifootball-2', source: 'API-Football', name: 'T. Hall', club: 'Tottenham' },
-  ] } };
-  vm.createContext(context); vm.runInContext(source, context);
-  assert.equal(vm.runInContext('WORLD_PLAYERS_CLEAN.length', context), 2);
-  const fallback = { window: {} }; vm.createContext(fallback); vm.runInContext(source, fallback);
-  assert.equal(vm.runInContext('WORLD_PLAYERS_CLEAN.length', fallback), 10);
+test('market preserves distinct provider IDs without mixing in fallback records', () => {
+  const players = [1, 2].map(id => ({ id, source: 'API-Football', name: 'T. Hall', club: 'Tottenham' }));
+  assert.deepEqual(marketPlayers([...players, players[0]]), players);
+  assert.equal(marketPlayers([]).length, 10);
 });

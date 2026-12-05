@@ -20,12 +20,12 @@
 .form-heading h2 { font-size: 37px; letter-spacing: -.9px; }
 .form-heading p { margin-top: 9px; font-size: 17px; color: var(--muted); }
 .auth-form { display: grid; gap: 20px; }
-.field-group label { display: block; margin-bottom: 8px; font-size: 16px; font-weight: 500; }
+.login-page .field-group label { display: block; margin-bottom: 8px; font-size: 16px; font-weight: 500; }
 .optional { color: var(--muted); font-weight: 400; }
-.field-group input { display: block; width: 100%; min-width: 0; min-height: 49px; border: 1px solid var(--rule); border-radius: 3px; background: #fcfbf8; padding: 12px 14px; font-family: var(--sans); font-size: 18px; line-height: 1.5; color: var(--ink); transition: border-color .2s, box-shadow .2s; }
-.field-group input::placeholder { color: var(--muted); }
-.field-group input:hover { border-color: var(--accent); }
-.field-group input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+.login-page .field-group input { display: block; width: 100%; min-width: 0; min-height: 49px; border: 1px solid var(--rule); border-radius: 3px; background: #fcfbf8; padding: 12px 14px; font-family: var(--sans); font-size: 18px; line-height: 1.5; color: var(--ink); transition: border-color .2s, box-shadow .2s; }
+.login-page .field-group input::placeholder { color: var(--muted); }
+.login-page .field-group input:hover { border-color: var(--accent); }
+.login-page .field-group input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
 .password-field { position: relative; }
 .password-field input { padding-right: 70px; }
 .password-toggle { position: absolute; top: 50%; transform: translateY(-50%); right: 3px; min-width: 65px; min-height: 45px; border: 0; border-radius: 2px; background: none; color: var(--muted); font-size: 15px; cursor: pointer; }
@@ -55,7 +55,7 @@
   .login-panel { justify-self: center; max-width: none; }
   .auth-tabs { margin-bottom: 27px; }
   .form-heading h2 { font-size: 33px; }
-  .field-group input { font-size: 20px; }
+  .login-page .field-group input { font-size: 20px; }
   .back-link { font-size: 15px; gap: 7px; }
 }
 @media (prefers-reduced-motion: reduce) { .login-page * { transition: none; } }
